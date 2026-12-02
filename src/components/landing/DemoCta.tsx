@@ -12,8 +12,8 @@ import { requestGuestDemo } from "./demoStore";
 export function DemoCta({ className }: { className?: string }) {
   return (
     <Button variant="secondary" size="lg" onClick={requestGuestDemo} className={clsx(className)}>
-      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-700/80">
-        <Play className="h-2.5 w-2.5 fill-current text-violet-300" strokeWidth={0} />
+      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-700 text-slate-200">
+        <Play className="h-2.5 w-2.5 fill-current" strokeWidth={0} />
       </span>
       Try Guest Demo
     </Button>

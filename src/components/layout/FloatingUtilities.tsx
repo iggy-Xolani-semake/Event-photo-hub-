@@ -224,7 +224,7 @@ export function FloatingUtilities({ className }: { className?: string }) {
           aria-controls="contact-panel"
           aria-label={contactOpen ? "Close contact options" : "Contact us"}
           title={contactOpen ? "Close contact options" : "Contact us"}
-          className="brand-gradient flex h-12 w-12 items-center justify-center rounded-full text-white shadow-lg shadow-indigo-500/30 transition-all hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas active:scale-95"
+          className="brand-gradient flex h-12 w-12 items-center justify-center rounded-full text-white shadow-lg shadow-slate-950/25 transition-all hover:bg-violet-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas active:scale-95"
         >
           {contactOpen ? (
             <X className="h-5 w-5" strokeWidth={2.4} aria-hidden="true" />

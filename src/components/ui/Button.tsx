@@ -5,8 +5,8 @@ import { forwardRef, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type 
 
 /**
  * The one button implementation in the app. Every CTA, toolbar action and icon
- * button goes through here so the gradient fill, focus ring and press feedback
- * in the design system can only exist in one place.
+ * button goes through here so the fill, focus ring and press feedback in the
+ * design system can only exist in one place.
  */
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "success";
@@ -19,7 +19,7 @@ const BASE =
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    "bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-medium shadow-lg shadow-indigo-500/20 active:scale-[0.98]",
+    "bg-violet-700 hover:bg-violet-600 text-white font-medium active:scale-[0.98]",
   secondary:
     "bg-slate-800/80 hover:bg-slate-800 text-slate-200 border border-slate-700 active:scale-[0.98]",
   ghost: "text-slate-300 hover:bg-slate-800/60 hover:text-white",
