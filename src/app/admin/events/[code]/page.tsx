@@ -10,7 +10,7 @@ import { EventStatusControls } from "@/components/admin/EventStatusControls";
 import { EventSettingsForm } from "@/components/admin/EventSettingsForm";
 import Link from "next/link";
 import type { Event } from "@/types/database";
-import { isApprovedAdminUser } from "@/lib/auth/adminAllowlist";
+import { isApprovedAdminEmail, isApprovedAdminUser } from "@/lib/auth/adminAllowlist";
 
 interface PageProps {
   params: Promise<{ code: string }>;
@@ -32,8 +32,7 @@ export default async function EventManagementPage({ params }: PageProps) {
     data: { user },
   } = await supabase.auth.getUser();
   const isAdmin = isApprovedAdminUser(user);
-  const canLaunchSlideshow =
-    isAdmin && user?.email?.trim().toLowerCase() === "xolanisemake@gmail.com";
+  const canLaunchSlideshow = isAdmin && isApprovedAdminEmail(user?.email);
 
   // RLS scopes this to events the caller owns (or all, if admin) — a
   // client trying /admin/events/SOMEONE-ELSES-CODE simply gets no row

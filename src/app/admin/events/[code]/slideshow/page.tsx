@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { isApprovedAdminUser } from "@/lib/auth/adminAllowlist";
+import { isApprovedAdminEmail, isApprovedAdminUser } from "@/lib/auth/adminAllowlist";
 import { createPresignedSlideshowUrl } from "@/lib/storage/signUpload";
 import { isValidEventCodeFormat } from "@/lib/eventCode";
 import type { Event, Photo } from "@/types/database";
@@ -29,7 +29,7 @@ export default async function EventSlideshowPage({ params }: PageProps) {
     console.error("slideshow owner authentication failed:", authError);
     throw new Error("Could not verify slideshow access.");
   }
-  if (!isApprovedAdminUser(user) || user?.email?.trim().toLowerCase() !== "xolanisemake@gmail.com") {
+  if (!isApprovedAdminUser(user) || !isApprovedAdminEmail(user?.email)) {
     notFound();
   }
 
