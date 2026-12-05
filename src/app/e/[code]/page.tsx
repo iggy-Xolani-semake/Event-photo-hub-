@@ -134,7 +134,7 @@ export default async function GuestEventPage({ params, searchParams }: PageProps
       eventDate={eventInfo.event_date}
       sharedCount={sharedCount}
       galleryAvailable={galleryAvailable}
-      maxFileSizeBytes={eventInfo.max_file_size_bytes ?? 15 * 1024 * 1024}
+      maxFileSizeBytes={eventInfo.max_file_size_bytes ?? 2 * 1024 * 1024 * 1024}
       maxFilesPerUpload={eventInfo.max_files_per_upload ?? 30}
       brandCompanyName={eventInfo.brand_company_name}
       teasers={teasers}

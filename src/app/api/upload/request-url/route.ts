@@ -136,7 +136,7 @@ export async function POST(request: NextRequest) {
     if (limits.photo_count >= limits.upload_limit) return NextResponse.json({ error: "This event has reached its photo limit." }, { status: 403 });
     if (session.upload_count >= limits.guest_photo_limit) return NextResponse.json({ error: "Your guest upload limit has been reached." }, { status: 429 });
 
-    const hardFileCap = 15 * 1024 * 1024;
+    const hardFileCap = 2 * 1024 * 1024 * 1024;
     const maxFileSize = Math.min(eventInfo.max_file_size_bytes ?? hardFileCap, hardFileCap);
     const fileValidation = validateFile({ size: fileSize, type: mimeType }, maxFileSize);
     if (!fileValidation.valid) {

@@ -32,6 +32,8 @@ export default async function EventManagementPage({ params }: PageProps) {
     data: { user },
   } = await supabase.auth.getUser();
   const isAdmin = isApprovedAdminUser(user);
+  const canLaunchSlideshow =
+    isAdmin && user?.email?.trim().toLowerCase() === "xolanisemake@gmail.com";
 
   // RLS scopes this to events the caller owns (or all, if admin) — a
   // client trying /admin/events/SOMEONE-ELSES-CODE simply gets no row
@@ -138,7 +140,7 @@ export default async function EventManagementPage({ params }: PageProps) {
               </Link>
               <CopyLinkButton url={guestUrl} label="Copy Guest Link" />
               <CopyLinkButton url={galleryUrl} label="Copy Memories Link" />
-              {isAdmin && (
+              {canLaunchSlideshow && (
                 <Link
                   href={`/admin/events/${event.event_code}/slideshow`}
                   className="text-center text-sm bg-gradient-to-r from-violet-600 to-indigo-600 rounded-lg px-4 py-3 font-semibold text-white"

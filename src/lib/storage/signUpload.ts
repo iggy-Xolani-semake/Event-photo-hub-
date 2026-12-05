@@ -3,7 +3,7 @@ import { PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { createR2Client, R2_BUCKET } from "./r2Client";
 
-const UPLOAD_URL_TTL_SECONDS = 120; // short-lived: enough for one mobile upload, not reusable later
+const UPLOAD_URL_TTL_SECONDS = 2 * 60 * 60; // large videos may need longer on venue Wi-Fi
 const DOWNLOAD_URL_TTL_SECONDS = 3600; // 1 hour, for client "download original" links
 const SLIDESHOW_URL_TTL_SECONDS = 4 * 3600;
 

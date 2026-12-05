@@ -29,7 +29,9 @@ export default async function EventSlideshowPage({ params }: PageProps) {
     console.error("slideshow owner authentication failed:", authError);
     throw new Error("Could not verify slideshow access.");
   }
-  if (!isApprovedAdminUser(user)) notFound();
+  if (!isApprovedAdminUser(user) || user?.email?.trim().toLowerCase() !== "xolanisemake@gmail.com") {
+    notFound();
+  }
 
   const admin = createSupabaseAdminClient();
   const { data: event, error: eventError } = await admin
@@ -71,6 +73,7 @@ export default async function EventSlideshowPage({ params }: PageProps) {
           usesOriginal ? photo.storage_path : photo.gallery_path!
         ),
         filename: photo.original_filename,
+        mimeType: photo.mime_type,
         isFavourite: photo.is_favourite,
         usesOriginal,
       };
@@ -81,6 +84,7 @@ export default async function EventSlideshowPage({ params }: PageProps) {
     <EventSlideshow
       eventCode={eventCode}
       eventName={event.event_name}
+      guestUrl={`${(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/+$/, "")}/e/${eventCode}`}
       photos={slideshowPhotos}
     />
   );

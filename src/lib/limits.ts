@@ -43,10 +43,10 @@ export const EVENT_LIMIT_CAPS: Record<LimitKey, LimitRule> = {
     fallback: 500,
   },
   maxFileSizeMb: {
-    label: "Largest photo you'll accept",
+    label: "Largest photo or video you'll accept",
     min: 1,
-    max: 15,
-    fallback: 15,
+    max: 2048,
+    fallback: 2048,
     unit: "MB",
   },
   maxFilesPerUpload: {
