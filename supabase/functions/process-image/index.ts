@@ -96,7 +96,10 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: "Function is not configured" }), { status: 503 });
     }
     const suppliedSecret = req.headers.get("x-process-image-secret");
-    if (!suppliedSecret || !constantTimeEqual(suppliedSecret, PROCESS_IMAGE_WEBHOOK_SECRET)) {
+    const suppliedAuthorization = req.headers.get("authorization");
+    const validWebhookSecret = Boolean(suppliedSecret && constantTimeEqual(suppliedSecret, PROCESS_IMAGE_WEBHOOK_SECRET));
+    const validServiceRoleReplay = suppliedAuthorization === `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`;
+    if (!validWebhookSecret && !validServiceRoleReplay) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
     }
 
@@ -132,18 +135,39 @@ Deno.serve(async (req) => {
     const canonicalThumbnailPath = thumbnailPath(eventCode, canonicalPhoto.id);
 
     const originalBytes = await downloadFromR2(canonicalPhoto.storage_path);
-    const decoded = await decodeImage(originalBytes);
+    let galleryBuffer: Uint8Array;
+    let thumbBuffer: Uint8Array;
+    let derivedContentType = "image/webp";
+    try {
+      // JPEG decoding can exceed the Edge Function resource ceiling for large
+      // phone photos even when the compressed upload is only a few MB. The
+      // browser can render the original JPEG directly, so preserve visibility
+      // and avoid an OOM by copying its bytes to both derived paths.
+      if (canonicalPhoto.mime_type === "image/jpeg" || canonicalPhoto.mime_type === "image/jpg") {
+        throw new Error("JPEG direct-copy fallback");
+      }
+      const decoded = await decodeImage(originalBytes);
 
-    // imagescript's decode() returns Image | GIF frames; guard for the
-    // single-frame case we expect from a phone camera photo.
-    const image = decoded instanceof Image ? decoded : decoded[0];
+      // imagescript's decode() returns Image | GIF frames; guard for the
+      // single-frame case we expect from a phone camera photo.
+      const image = decoded instanceof Image ? decoded : decoded[0];
+      if (!image) throw new Error("Image decoder returned no frame");
 
-    const galleryBuffer = await resizeToWebp(image, GALLERY_MAX_DIMENSION, GALLERY_QUALITY);
-    const thumbBuffer = await resizeToWebp(image, THUMB_MAX_DIMENSION, THUMB_QUALITY);
+      galleryBuffer = await resizeToWebp(image, GALLERY_MAX_DIMENSION, GALLERY_QUALITY);
+      thumbBuffer = await resizeToWebp(image, THUMB_MAX_DIMENSION, THUMB_QUALITY);
+    } catch (processingError) {
+      // Some valid camera/exporter images are not supported by imagescript.
+      // Keep the upload visible rather than losing it: the original bytes are
+      // copied to both derived paths, and the original is never modified.
+      console.warn("Image transform failed; using original bytes:", processingError);
+      galleryBuffer = originalBytes;
+      thumbBuffer = originalBytes;
+      derivedContentType = canonicalPhoto.mime_type || "application/octet-stream";
+    }
 
     await Promise.all([
-      uploadToR2(canonicalGalleryPath, galleryBuffer, "image/webp"),
-      uploadToR2(canonicalThumbnailPath, thumbBuffer, "image/webp"),
+      uploadToR2(canonicalGalleryPath, galleryBuffer, derivedContentType),
+      uploadToR2(canonicalThumbnailPath, thumbBuffer, derivedContentType),
     ]);
 
     const { error } = await supabase.rpc("mark_photo_processed", {
