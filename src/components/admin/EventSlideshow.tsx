@@ -27,6 +27,7 @@ const REFRESH_INTERVAL_MS = 2 * 60 * 1000;
 
 export function EventSlideshow({ eventCode, eventName, guestUrl, photos }: Props) {
   const router = useRouter();
+  const [currentPhotos, setCurrentPhotos] = useState(photos);
   const [scope, setScope] = useState<"all" | "favourites">("all");
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -34,8 +35,8 @@ export function EventSlideshow({ eventCode, eventName, guestUrl, photos }: Props
   const [error, setError] = useState<string | null>(null);
 
   const visiblePhotos = useMemo(
-    () => (scope === "favourites" ? photos.filter((photo) => photo.isFavourite) : photos),
-    [photos, scope]
+    () => (scope === "favourites" ? currentPhotos.filter((photo) => photo.isFavourite) : currentPhotos),
+    [currentPhotos, scope]
   );
   const photo = visiblePhotos[index];
 
@@ -48,12 +49,37 @@ export function EventSlideshow({ eventCode, eventName, guestUrl, photos }: Props
     return () => window.clearInterval(timer);
   }, [playing, visiblePhotos.length]);
 
-  // Refresh the server-rendered props so newly uploaded memories appear without
-  // interrupting the display or requiring the venue team to reload the tab.
+  // Poll the database-backed media list directly. router.refresh() can leave a
+  // long-lived client component displaying its original props, while this
+  // request replaces the list and obtains fresh signed URLs for new media.
   useEffect(() => {
-    const timer = window.setInterval(() => router.refresh(), REFRESH_INTERVAL_MS);
-    return () => window.clearInterval(timer);
-  }, [router]);
+    let cancelled = false;
+
+    async function refreshMedia() {
+      try {
+        const response = await fetch(`/api/admin/events/${eventCode}/slideshow`, {
+          cache: "no-store",
+          headers: { Accept: "application/json" },
+        });
+        if (!response.ok) throw new Error(`Media refresh failed: ${response.status}`);
+        const payload = (await response.json()) as { photos?: SlideshowPhoto[] };
+        if (!cancelled && Array.isArray(payload.photos)) {
+          setCurrentPhotos(payload.photos);
+          setError(null);
+        }
+      } catch (cause) {
+        console.error("slideshow media refresh failed:", cause);
+        if (!cancelled) setError("New uploads could not be loaded yet. The slideshow will retry.");
+      }
+    }
+
+    void refreshMedia();
+    const timer = window.setInterval(() => void refreshMedia(), REFRESH_INTERVAL_MS);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [eventCode]);
 
   useEffect(() => {
     if (index >= visiblePhotos.length && visiblePhotos.length > 0) setIndex(0);
@@ -274,9 +300,9 @@ export function EventSlideshow({ eventCode, eventName, guestUrl, photos }: Props
               }}
               className="rounded-full border border-white/20 bg-slate-950 px-3 py-2 text-sm text-white"
             >
-              <option value="all">All photos ({photos.length})</option>
+              <option value="all">All photos ({currentPhotos.length})</option>
               <option value="favourites">
-                Favourites ({photos.filter((item) => item.isFavourite).length})
+                Favourites ({currentPhotos.filter((item) => item.isFavourite).length})
               </option>
             </select>
             <span className="min-w-14 text-center text-sm tabular-nums text-slate-300">
