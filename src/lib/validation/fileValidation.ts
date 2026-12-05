@@ -26,7 +26,7 @@ export function validateFile(file: {
     return {
       valid: false,
       errorCode: "FILE_TOO_LARGE",
-      message: `This photo is larger than the ${mb} MB limit.`,
+      message: `This file is larger than the ${mb} MB limit.`,
     };
   }
 
@@ -35,7 +35,7 @@ export function validateFile(file: {
     return {
       valid: false,
       errorCode: "UNSUPPORTED_FILE_TYPE",
-      message: "This file type isn't supported. Please use JPG, PNG, WebP, or HEIC.",
+      message: "This file type isn't supported. Please use JPG, PNG, HEIC, MP4, MOV, or WebM.",
     };
   }
 

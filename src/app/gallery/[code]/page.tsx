@@ -128,8 +128,16 @@ export default async function GalleryPage({ params }: PageProps) {
 
   const galleryPhotos = await Promise.all(photos.map(async (p) => ({
     ...p,
-    thumbnailUrl: p.thumbnail_path ? await createPresignedDownloadUrl(p.thumbnail_path) : null,
-    galleryUrl: p.gallery_path ? await createPresignedDownloadUrl(p.gallery_path) : null,
+    thumbnailUrl: p.thumbnail_path
+      ? await createPresignedDownloadUrl(p.thumbnail_path)
+      : p.mime_type.startsWith("video/")
+        ? await createPresignedDownloadUrl(p.storage_path)
+        : null,
+    galleryUrl: p.gallery_path
+      ? await createPresignedDownloadUrl(p.gallery_path)
+      : p.mime_type.startsWith("video/")
+        ? await createPresignedDownloadUrl(p.storage_path)
+        : null,
   })));
 
   const canAddPhotos =

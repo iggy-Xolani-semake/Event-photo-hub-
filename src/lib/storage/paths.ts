@@ -43,6 +43,9 @@ export const MIME_TO_EXTENSION: Record<string, string> = {
   "image/png": "png",
   "image/heic": "heic",
   "image/heif": "heif",
+  "video/mp4": "mp4",
+  "video/quicktime": "mov",
+  "video/webm": "webm",
 };
 
 export const ALLOWED_MIME_TYPES = Object.keys(MIME_TO_EXTENSION);
@@ -54,5 +57,8 @@ export function mimeTypeFromFilename(fileName: string): string | null {
   if (extension === "png") return "image/png";
   if (extension === "heic") return "image/heic";
   if (extension === "heif") return "image/heif";
+  if (extension === "mp4") return "video/mp4";
+  if (extension === "mov") return "video/quicktime";
+  if (extension === "webm") return "video/webm";
   return null;
 }

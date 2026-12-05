@@ -151,7 +151,9 @@ export function GalleryView({
               onClick={() => (selectMode ? toggleSelected(photo.id) : canViewEnlarged && setLightboxIndex(index))}
               className="relative aspect-square w-full overflow-hidden rounded-lg bg-slate-800/40"
             >
-              {photo.thumbnailUrl ? (
+              {photo.mime_type.startsWith("video/") && photo.galleryUrl ? (
+                <video src={photo.galleryUrl} muted playsInline preload="metadata" className="w-full h-full object-cover block" aria-label="Video memory" />
+              ) : photo.thumbnailUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element -- variable-aspect masonry tiles, next/image forces a fixed box
                 <img
                   src={photo.thumbnailUrl}

@@ -70,6 +70,10 @@ function isOriginalPath(value: unknown): value is string {
     /^events\/[A-Z0-9]{6,12}\/original\/[^/]+\.(?:jpg|jpeg|png|heic|heif)$/i.test(value);
 }
 
+function isVideoPath(value: unknown): value is string {
+  return typeof value === "string" && /^events\/[A-Z0-9]{6,12}\/original\/[^/]+\.(?:mp4|mov|webm)$/i.test(value);
+}
+
 function eventCodeFromOriginalPath(path: string): string {
   const match = path.match(/^events\/([A-Z0-9]{6,12})\/original\//);
   if (!match?.[1]) throw new Error("Invalid original storage path");
@@ -101,7 +105,7 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: "Invalid webhook payload" }), { status: 400 });
     }
     const payloadPhoto = payload.record;
-    if (!isUuid(payloadPhoto.id) || !isOriginalPath(payloadPhoto.storage_path)) {
+    if (!isUuid(payloadPhoto.id) || (!isOriginalPath(payloadPhoto.storage_path) && !isVideoPath(payloadPhoto.storage_path))) {
       return new Response(JSON.stringify({ error: "Invalid photo record" }), { status: 400 });
     }
 
@@ -116,6 +120,10 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: "Photo record mismatch" }), { status: 409 });
     }
     photo = canonicalPhoto;
+
+    if (canonicalPhoto.mime_type.startsWith("video/")) {
+      return new Response(JSON.stringify({ success: true, photoId: canonicalPhoto.id, skipped: "video" }), { status: 200 });
+    }
 
     // The DB row is authoritative. The payload cannot choose an event,
     // source object, bucket, or destination object.

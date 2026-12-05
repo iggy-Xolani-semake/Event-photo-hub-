@@ -76,6 +76,13 @@ function ensureGuestSession(eventCode: string): Promise<void> {
 
 async function getImageDimensions(file: File): Promise<{ width: number; height: number } | null> {
   return new Promise((resolve) => {
+    if (file.type.startsWith("video/")) {
+      const video = document.createElement("video");
+      video.onloadedmetadata = () => { URL.revokeObjectURL(video.src); resolve({ width: video.videoWidth, height: video.videoHeight }); };
+      video.onerror = () => { URL.revokeObjectURL(video.src); resolve(null); };
+      video.src = URL.createObjectURL(file);
+      return;
+    }
     const img = new Image();
     img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
     img.onerror = () => resolve(null);

@@ -96,7 +96,7 @@ export function PhotoLightbox({
       className="fixed inset-0 z-50 flex flex-col bg-black animate-fade-in"
       role="dialog"
       aria-modal="true"
-      aria-label={`Photo ${index + 1} of ${photos.length}`}
+      aria-label={`${photo.mime_type.startsWith("video/") ? "Video" : "Photo"} ${index + 1} of ${photos.length}`}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
@@ -130,10 +130,12 @@ export function PhotoLightbox({
       </div>
 
       <div className="flex flex-1 items-center justify-center overflow-hidden">
-        {photo.galleryUrl && (
+        {photo.galleryUrl && photo.mime_type.startsWith("video/") ? (
+          <video src={photo.galleryUrl} controls autoPlay playsInline className="max-h-full max-w-full object-contain" />
+        ) : photo.galleryUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- full-screen viewer, arbitrary aspect ratios, swipeable
           <img src={photo.galleryUrl} alt="" className="max-h-full max-w-full object-contain" />
-        )}
+        ) : null}
       </div>
 
       {error && (

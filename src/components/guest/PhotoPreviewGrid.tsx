@@ -36,9 +36,9 @@ export function PhotoPreviewGrid({
   const progressLabel = isUploading
     ? items.some((item) => item.status === "compressing")
       ? "Optimising your photos…"
-      : `Uploading ${successCount + 1} of ${items.length} photos…`
+      : `Uploading ${successCount + 1} of ${items.length} files…`
     : allDone
-      ? `${successCount} of ${items.length} photos ready`
+      ? `${successCount} of ${items.length} files ready`
       : "Ready to share";
 
   return (
@@ -48,7 +48,7 @@ export function PhotoPreviewGrid({
         <div className="mb-4 flex items-baseline justify-between">
           <p className="text-sm text-slate-400">
             <span className="text-base font-semibold text-slate-900">{items.length}</span> /{" "}
-            {maxFilesPerUpload} photos
+            {maxFilesPerUpload} files
           </p>
           {atLimit && <p className="text-xs text-slate-500">That&apos;s the most at once</p>}
         </div>
@@ -68,8 +68,12 @@ export function PhotoPreviewGrid({
         <div className="mb-6 grid grid-cols-3 gap-2">
           {items.map((item) => (
             <div key={item.id} className="relative aspect-square overflow-hidden rounded-xl bg-slate-800/40">
-              {/* eslint-disable-next-line @next/next/no-img-element -- local blob URL preview, not an R2 asset */}
-              <img src={item.previewUrl} alt="" className="h-full w-full object-cover" />
+              {item.file.type.startsWith("video/") ? (
+                <video src={item.previewUrl} muted playsInline preload="metadata" className="h-full w-full object-cover" aria-label="Video preview" />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element -- local blob URL preview, not an R2 asset
+                <img src={item.previewUrl} alt="" className="h-full w-full object-cover" />
+              )}
 
               {item.status !== "success" && !isUploading && (
                 <button
@@ -158,7 +162,7 @@ export function PhotoPreviewGrid({
               >
                 {isUploading
                   ? "Uploading…"
-                  : `Share ${items.length} photo${items.length === 1 ? "" : "s"}`}
+                  : `Share ${items.length} file${items.length === 1 ? "" : "s"}`}
               </button>
               {!isUploading && (
                 <button

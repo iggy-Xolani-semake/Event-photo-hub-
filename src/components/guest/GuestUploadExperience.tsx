@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, ImagePlus } from "lucide-react";
+import { Camera, ImagePlus, Video } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useGuestUploader } from "./useGuestUploader";
 import { validateFile, validateBatchSize } from "@/lib/validation/fileValidation";
@@ -187,7 +187,7 @@ export function GuestUploadExperience({
       <input
         ref={cameraInputRef}
         type="file"
-        accept="image/jpeg,image/png,image/heic,image/heif"
+        accept="image/jpeg,image/png,image/heic,image/heif,video/mp4,video/quicktime,video/webm"
         capture="environment"
         className="sr-only"
         onChange={(e) => handleFilesSelected(e.target.files, e.target)}
@@ -195,7 +195,7 @@ export function GuestUploadExperience({
       <input
         ref={galleryInputRef}
         type="file"
-        accept="image/jpeg,image/png,image/heic,image/heif"
+        accept="image/jpeg,image/png,image/heic,image/heif,video/mp4,video/quicktime,video/webm"
         multiple
         className="sr-only"
         onChange={(e) => handleFilesSelected(e.target.files, e.target)}
@@ -218,7 +218,7 @@ export function GuestUploadExperience({
             Share your moments
           </h1>
           <p className="mt-3 text-base leading-relaxed text-slate-400">
-            Add up to {maxFilesPerUpload} photos from your phone to {eventName}.
+            Add up to {maxFilesPerUpload} photos or videos from your phone to {eventName}.
           </p>
 
           <div className="mt-6 rounded-2xl border border-slate-800 bg-slate-900/50 px-4 py-4">
@@ -263,7 +263,7 @@ export function GuestUploadExperience({
             className="tap-target flex w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 px-6 py-4 text-lg font-semibold text-white shadow-lg shadow-indigo-500/20 transition-all hover:from-violet-500 hover:to-indigo-500 active:scale-[0.98]"
           >
             <ImagePlus className="h-5 w-5" strokeWidth={2.2} />
-            Choose photos
+            Choose photos or videos
           </button>
 
           <button
@@ -277,7 +277,8 @@ export function GuestUploadExperience({
         </div>
 
         <p className="mt-8 text-center text-xs text-slate-600">
-          No account needed · JPG, PNG, HEIC or HEIF up to{" "}
+          <Video className="mx-auto mb-2 h-4 w-4" aria-hidden="true" />
+          No account needed · JPG, PNG, HEIC, MP4, MOV or WebM up to{" "}
           {Math.round(maxFileSizeBytes / (1024 * 1024))} MB
           <br />
           Large JPEGs are lightly optimized to save mobile data while keeping high quality.
